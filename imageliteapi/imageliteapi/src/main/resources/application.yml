@@ -16,6 +16,8 @@ spring:
 # Production
 ---
 
+# Production
+---
 spring:
   config:
     activate:
@@ -24,3 +26,6 @@ spring:
     url: jdbc:postgresql://${POSTGRES_HOST}:5432/imagelite_atmg
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+
+server:
+  port: ${PORT:10000}

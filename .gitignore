@@ -1,0 +1,15 @@
+# Banco de dados PostgreSQL
+/data/
+
+# Java
+**/target/
+
+# Node.js / Next.js
+**/node_modules/
+**/.next/
+
+# Arquivos de configuração sensíveis
+**/application.yml
+
+# Logs
+*.log

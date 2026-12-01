@@ -1,8 +1,8 @@
 package io.github.theusdev.imageliteapi;
 
-import io.github.theusdev.imageliteapi.domain.entity.Image;
-import io.github.theusdev.imageliteapi.domain.enums.ImageExtension;
-import io.github.theusdev.imageliteapi.infra.repository.ImageRepository;
+import io.github.theusdev.imageliteapi.modules.images.domain.Image;
+import io.github.theusdev.imageliteapi.modules.images.domain.ImageExtension;
+import io.github.theusdev.imageliteapi.modules.images.repository.ImageRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;

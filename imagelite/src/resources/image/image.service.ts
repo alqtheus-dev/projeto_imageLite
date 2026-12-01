@@ -27,6 +27,41 @@ class ImageService {
         })
         return response.headers.get('location') ?? ''
     }
+
+    async excluir(id: string): Promise<void> {
+        const userSession = this.auth.getUserSession();
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'DELETE',
+            headers: { "Authorization": `Bearer ${userSession?.accessToken}` }
+        });
+        if (!response.ok) throw new Error('Não foi possível excluir a imagem.');
+    }
+
+    async excluirVarias(ids: string[]): Promise<void> {
+        const userSession = this.auth.getUserSession();
+        const response = await fetch(this.baseUrl, {
+            method: 'DELETE',
+            headers: {
+                "Authorization": `Bearer ${userSession?.accessToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(ids)
+        });
+        if (!response.ok) throw new Error('Não foi possível excluir as imagens selecionadas.');
+    }
+
+    async atualizar(id: string, name: string, tags: string): Promise<void> {
+        const userSession = this.auth.getUserSession();
+        const response = await fetch(`${this.baseUrl}/${id}`, {
+            method: 'PUT',
+            headers: {
+                "Authorization": `Bearer ${userSession?.accessToken}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ name, tags })
+        });
+        if (!response.ok) throw new Error('Could not update image.');
+    }
 }
 
 export const useImageService = () => new ImageService();

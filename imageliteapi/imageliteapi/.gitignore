@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Arquivos de configuração com credenciais
+application.yml
+application-*.yml

@@ -19,3 +19,69 @@
 body {
   color: rgb(var(--foreground-rgb));
 }
+
+.auth-page {
+  background:
+    radial-gradient(ellipse at 12% 15%, rgba(129, 140, 248, 0.16), transparent 34%),
+    radial-gradient(ellipse at 90% 85%, rgba(99, 102, 241, 0.12), transparent 32%);
+}
+
+.auth-card {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.auth-card-accent {
+  background: linear-gradient(90deg, #4338ca, #818cf8, #c4b5fd);
+}
+
+.auth-input {
+  min-height: 46px;
+  border: 1px solid #dbe2ee;
+  border-radius: 0.75rem;
+  background: #fbfcff;
+  color: #0f172a;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.auth-input::placeholder {
+  color: #94a3b8;
+}
+
+.auth-input:focus {
+  border-color: #6366f1;
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.13);
+}
+
+.auth-primary {
+  min-height: 48px;
+  border-radius: 0.75rem;
+  background: linear-gradient(115deg, #4338ca, #6366f1);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 8px 18px rgba(67, 56, 202, 0.2);
+  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.auth-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 11px 22px rgba(67, 56, 202, 0.26);
+}
+
+.upload-hero,
+.gallery-hero {
+  background: linear-gradient(118deg, #312e81 0%, #4338ca 48%, #6366f1 100%);
+}
+
+.gallery-empty {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(129, 140, 248, 0.1), transparent 45%),
+    #f8faff;
+}
+
+.upload-dropzone:focus-within {
+  outline: 3px solid rgba(99, 102, 241, 0.18);
+  outline-offset: 2px;
+}

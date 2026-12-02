@@ -8,9 +8,13 @@ export interface LoginForm {
 }
 
 export const validationScheme = Yup.object().shape({
-    email: Yup.string().trim().required('Email is Required').email('Invalid Email'),
-    password: Yup.string().required('Password is required').min(8,'Password must have at least 8 charecters'),
-    passwordMath: Yup.string().oneOf([Yup.ref('password')], 'Password must match')
+    email: Yup.string().trim().required('Informe seu e-mail.').email('Digite um e-mail válido.'),
+    password: Yup.string().required('Informe sua senha.').min(8, 'A senha deve ter pelo menos 8 caracteres.'),
+})
+
+export const registrationValidationScheme = validationScheme.shape({
+    name: Yup.string().trim().required('Informe seu nome.'),
+    passwordMath: Yup.string().required('Confirme sua senha.').oneOf([Yup.ref('password')], 'As senhas não coincidem.'),
 })
 
 export const formScheme: LoginForm = {email: '', name: '', password: '', passwordMath: ''}

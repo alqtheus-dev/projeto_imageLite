@@ -1,119 +1,133 @@
 'use client'
 
-import { InputText , Template, Button, RenderIf, useNotification, FieldError, AuthenticatedPage } from '@/components'
+import { InputText, Template, Button, useNotification, FieldError, AuthenticatedPage } from '@/components'
 import { useImageService } from '@/resources/image/image.service'
 import Link from 'next/link'
-import {useFormik} from 'formik'
-import { useState } from 'react';
-import {FormProps, formScheme, formValidationScheme} from './formScheme'
+import { useFormik } from 'formik'
+import { useState } from 'react'
+import { FormProps, formScheme, formValidationScheme } from './formScheme'
 
-export default function FormularioPage(){
+export default function FormularioPage() {
+    const [loading, setLoading] = useState(false)
+    const [imagePreview, setImagePreview] = useState<string>()
+    const [fileName, setFileName] = useState('')
+    const service = useImageService()
+    const notification = useNotification()
 
-    const [loading, setLoading] = useState<boolean>(false);
-    const [imagePreview, setImagePreview] = useState<string>();
-    const service = useImageService();
-    const notfication = useNotification();
-
-    const formik = useFormik({
+    const formik = useFormik<FormProps>({
         initialValues: formScheme,
         onSubmit: handleSubmit,
-        validationSchema: formValidationScheme
+        validationSchema: formValidationScheme,
     })
 
-    async function handleSubmit(dados: FormProps){
-        setLoading(true);
+    async function handleSubmit(dados: FormProps) {
+        setLoading(true)
+        try {
+            const formData = new FormData()
+            formData.append('file', dados.file)
+            formData.append('name', dados.name)
+            formData.append('tags', dados.tags)
+            await service.salvar(formData)
 
-        const formData = new FormData();
-        formData.append("file", dados.file);
-        formData.append("name", dados.name);
-        formData.append("tags", dados.tags);
-
-        await service.salvar(formData);
-
-        formik.resetForm();
-        setImagePreview('');
-
-        setLoading(false);
-
-        notfication.notify('upload sent successfully', 'success');
-
-    }
-
-    function onFileUpload(event: React.ChangeEvent<HTMLInputElement>){
-        if(event.target.files){
-            const file = event.target.files[0]
-            formik.setFieldValue("file", file)
-            const imageURL = URL.createObjectURL(file)
-            setImagePreview(imageURL)
+            if (imagePreview) URL.revokeObjectURL(imagePreview)
+            formik.resetForm()
+            setImagePreview(undefined)
+            setFileName('')
+            notification.notify('Imagem enviada para sua galeria!', 'success')
+        } catch {
+            notification.notify('Não foi possível enviar a imagem. Tente novamente.', 'error')
+        } finally {
+            setLoading(false)
         }
     }
 
-    return(
+    function onFileUpload(event: React.ChangeEvent<HTMLInputElement>) {
+        const file = event.currentTarget.files?.[0]
+        if (!file) return
+        if (imagePreview) URL.revokeObjectURL(imagePreview)
+        formik.setFieldValue('file', file)
+        formik.setFieldTouched('file', true, false)
+        setFileName(file.name)
+        setImagePreview(URL.createObjectURL(file))
+    }
+
+    return (
         <AuthenticatedPage>
             <Template loading={loading}>
-                <section className='flex flex-col items-center justify-center my-5'>
-                    <h5 className='mt-3 mb-10 text-3x1 font-extrabold tracking-tight text-gray-900'>Nova Imagem</h5>
-                    <form onSubmit={formik.handleSubmit}>
-                        <div className='grid grid-cols-1'>
-                            <label className='block text-sm font-medium leading-6 text-gray-700'>Name: *</label>
-                            <InputText 
-                                    id="name" 
-                                    onChange={formik.handleChange} 
-                                    value={formik.values.name}
-                                    placeholder="type the image's name"/>
-                                    <FieldError error={formik.errors.name}/>
-                        </div>
-                        
-                        <div className='mt-5 grid grid-cols-1'>
-                            <label className='block text-sm font-medium leading-6 text-gray-700'>Tags: *</label>
-                            <InputText 
-                                    id="tags" 
-                                    onChange={formik.handleChange} 
-                                    value={formik.values.tags}
-                                    placeholder="type the tags's comma separated"/>
-                                    <FieldError error={formik.errors.tags}/>
+                <main className="mx-auto my-8 max-w-6xl pb-8">
+                    <div className="mb-6">
+                        <Link href="/galeria" className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-indigo-700">
+                            <span aria-hidden="true">←</span> Voltar para a galeria
+                        </Link>
+                    </div>
+
+                    <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-indigo-950/[0.06]">
+                        <div className="upload-hero relative overflow-hidden px-7 py-8 text-white sm:px-10 sm:py-10">
+                            <div className="relative z-10 max-w-2xl">
+                                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-indigo-100">Sua coleção, do seu jeito</p>
+                                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Adicione uma nova imagem</h1>
+                                <p className="mt-3 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base">Guarde suas imagens favoritas e encontre tudo com facilidade na sua galeria.</p>
+                            </div>
+                            <div className="pointer-events-none absolute -right-8 -top-16 h-64 w-64 rounded-full border-[35px] border-white/10" />
+                            <div className="pointer-events-none absolute -bottom-28 right-36 h-56 w-56 rounded-full bg-indigo-400/20 blur-2xl" />
                         </div>
 
-                        <div className='mt-5 grid grid-cols-1'>
-                            <label className='block text-sm font-medium leading-6 text-gray-700'>Image: *</label>
-                            <FieldError error={formik.errors.file}/>
-                            <div className='mt-2 flex justify-center rounded-lg border border-dashed border-gray-900/25 px-6 py-10'>
-                                <div className='text-center'>
-                                
-                                <RenderIf condition={!imagePreview}>
-                                        <svg className="mx-auto h-12 w-12 text-gray-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                            <path fillRule="evenodd" d="M1.5 6a2.25 2.25 0 012.25-2.25h16.5A2.25 2.25 0 0122.5 6v12a2.25 2.25 0 01-2.25 2.25H3.75A2.25 2.25 0 011.5 18V6zM3 16.06V18c0 .414.336.75.75.75h16.5A.75.75 0 0021 18v-1.94l-2.69-2.689a1.5 1.5 0 00-2.12 0l-.88.879.97.97a.75.75 0 11-1.06 1.06l-5.16-5.159a1.5 1.5 0 00-2.12 0L3 16.061zm10.125-7.81a1.125 1.125 0 112.25 0 1.125 1.125 0 01-2.25 0z" clipRule="evenodd" />
-                                        </svg>
-                                    </RenderIf>
+                        <form onSubmit={formik.handleSubmit} className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_0.9fr] lg:gap-10">
+                            <div className="space-y-6">
+                                <div>
+                                    <label htmlFor="name" className="mb-2 block text-sm font-semibold text-slate-700">Nome da imagem <span className="text-indigo-600">*</span></label>
+                                    <InputText style="auth-input w-full" id="name" name="name" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.name} placeholder="Ex.: Fim de tarde na praia" />
+                                    <FieldError error={formik.touched.name && formik.errors.name} />
+                                </div>
 
-                                    <div className='mt-4 flex text-sm leading-6 text-gray-600'>
-                                        <label className='relative cursor-pointer rounded-md bg-white font-semibold text-indigo-600'>
-                                            <RenderIf condition={!imagePreview}>
-                                                <span>Click to upload</span>
-                                            </RenderIf>
+                                <div>
+                                    <label htmlFor="tags" className="mb-2 block text-sm font-semibold text-slate-700">Tags <span className="text-indigo-600">*</span></label>
+                                    <InputText style="auth-input w-full" id="tags" name="tags" onChange={formik.handleChange} onBlur={formik.handleBlur} value={formik.values.tags} placeholder="Ex.: praia, viagem, verão" />
+                                    <p className="mt-1.5 text-xs text-slate-400">Separe as tags por vírgula para facilitar a busca.</p>
+                                    <FieldError error={formik.touched.tags && formik.errors.tags} />
+                                </div>
 
-                                            <RenderIf condition={!!imagePreview}>
-                                                <img src={imagePreview} width={250} className='rounded-md'/>
-                                            </RenderIf>
-
-                                            <input onChange={onFileUpload} type='file' className='sr-only' />
-                                        </label>
-
+                                <div className="rounded-2xl bg-indigo-50/80 p-4 text-sm text-slate-600">
+                                    <div className="flex gap-3">
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm" aria-hidden="true">i</span>
+                                        <p className="leading-6"><strong className="text-slate-800">Dica:</strong> escolha um nome fácil de lembrar e use palavras que ajudem você a encontrar a imagem depois.</p>
                                     </div>
                                 </div>
+
+                                <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+                                    <Link href="/galeria" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancelar</Link>
+                                    <Button type="submit" disabled={loading} style="auth-primary min-h-12 px-6 disabled:cursor-wait disabled:opacity-60" label={loading ? 'Enviando…' : 'Adicionar à galeria'} />
+                                </div>
                             </div>
-                        </div>
 
-                        <div className='mt-5 flex items-center justify-end gap-x-4'>
-                            <Button style='bg-blue-500 hover:bg-blue-300' type='submit' label='Save'/>            
-
-                            <Link href="/galeria">
-                                <Button style='bg-red-500 hover:bg-red-300' type='button' label='Cancel'/>
-                            </Link>
-
-                        </div>
-                    </form>
-                </section>
+                            <div>
+                                <label className="mb-2 block text-sm font-semibold text-slate-700">Arquivo da imagem <span className="text-indigo-600">*</span></label>
+                                <FieldError error={formik.touched.file && formik.errors.file} />
+                                <label htmlFor="image-file" className={`upload-dropzone mt-2 flex min-h-[330px] cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed p-5 text-center transition ${imagePreview ? 'border-indigo-200 bg-slate-50' : 'border-indigo-200 bg-indigo-50/40 hover:border-indigo-400 hover:bg-indigo-50'}`}>
+                                    {imagePreview ? (
+                                        <>
+                                            <img src={imagePreview} alt="Prévia da imagem selecionada" className="max-h-64 w-full rounded-xl object-contain" />
+                                            <span className="mt-4 max-w-full truncate text-sm font-semibold text-slate-700">{fileName}</span>
+                                            <span className="mt-1 text-xs font-medium text-indigo-600">Clique para escolher outra imagem</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-md shadow-indigo-900/5">
+                                                <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 15.5v3A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-3" />
+                                                </svg>
+                                            </span>
+                                            <span className="text-base font-bold text-slate-800">Escolha uma imagem</span>
+                                            <span className="mt-1 text-sm text-slate-500">Clique aqui para procurar no seu dispositivo</span>
+                                            <span className="mt-5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 shadow-sm">JPEG, PNG ou GIF · até 4 MB</span>
+                                        </>
+                                    )}
+                                    <input id="image-file" name="file" onChange={onFileUpload} onBlur={() => formik.setFieldTouched('file', true)} type="file" accept="image/jpeg,image/png,image/gif" className="sr-only" />
+                                </label>
+                            </div>
+                        </form>
+                    </section>
+                </main>
             </Template>
         </AuthenticatedPage>
     )

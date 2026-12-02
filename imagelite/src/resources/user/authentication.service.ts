@@ -15,7 +15,7 @@ class AuthService {
         });
 
         if(response.status == 401){
-            throw new Error("User or passoword are incorrect!")
+            throw new Error("E-mail ou senha incorretos.")
         }
 
         return await response.json();
@@ -31,8 +31,7 @@ class AuthService {
         });
 
         if(response.status == 409){
-            const responseError = await response.json();
-            throw new Error(responseError.error);
+            throw new Error("Este e-mail já está cadastrado.");
         }
     }
 

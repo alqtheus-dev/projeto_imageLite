@@ -10,18 +10,18 @@ export const formScheme: FormProps = { name: '', tags: '', file: ''}
 
 export const formValidationScheme = Yup.object().shape({
     name: Yup.string().trim()
-            .required('Name is required!')
-            .max(50, 'Name has the limit of 50 characters!'),
+            .required('Informe o nome da imagem.')
+            .max(50, 'O nome deve ter no máximo 50 caracteres.'),
     tags: Yup.string().trim()
-            .required('Tags is required!')
-            .max(50, 'Tags has the limit of 50 characters!'),
+            .required('Informe ao menos uma tag.')
+            .max(50, 'As tags devem ter no máximo 50 caracteres.'),
     file: Yup.mixed<Blob>()
-            .required('select an image to upload!')
-            .test('size', 'File size cannor be heigher than 4 MB', (file) => {
-                return file.size < 4000000;
+            .required('Selecione uma imagem para continuar.')
+            .test('size', 'A imagem deve ter no máximo 4 MB.', (file) => {
+                return !file || file.size <= 4000000;
             })
-            .test('type', 'Accepted formats: jpeg, gif or png', (file) => {
-                return file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/gif';
+            .test('type', 'Formatos aceitos: JPEG, PNG ou GIF.', (file) => {
+                return !file || ['image/jpeg', 'image/png', 'image/gif'].includes(file.type);
             })
 
 })
